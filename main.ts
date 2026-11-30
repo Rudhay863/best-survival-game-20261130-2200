@@ -3,7 +3,7 @@
 // dossier buildDossier computes from them, so the hand-in is exactly what
 // the gate re-derives. Standard library only; runs on Node 22 as-is.
 import { buildDossier } from './vendor/makefun-game.ts';
-import { cpSync, existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -16,8 +16,13 @@ const shotsDir = join(repoRoot, 'screenshots');
 if (!existsSync(gameDir)) throw new Error('game/: no such directory in the repository');
 if (!existsSync(shotsDir)) throw new Error('screenshots/: no such directory in the repository');
 
-rmSync(outDir, { recursive: true, force: true });
+// Never remove outDir itself: in the grader it is a mount point owned by
+// root while the program runs as an unprivileged user (EACCES, exit 1).
+// /output starts empty; clear only the entries inside it.
 mkdirSync(outDir, { recursive: true });
+for (const entry of readdirSync(outDir)) {
+  rmSync(join(outDir, entry), { recursive: true, force: true });
+}
 
 cpSync(gameDir, join(outDir, 'game'), { recursive: true });
 cpSync(shotsDir, join(outDir, 'screenshots'), { recursive: true });
