@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ember Hollow — a survival game</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="game" aria-label="Ember Hollow game world"></canvas>
+
+<header id="hud-top">
+  <div class="panel vitals">
+    <div class="bar-row">
+      <span class="bar-label">Health</span>
+      <div class="bar health"><div id="health-fill" class="fill"></div></div>
+      <span id="health-text" class="bar-value">100</span>
+    </div>
+    <div class="bar-row">
+      <span class="bar-label">Hunger</span>
+      <div class="bar hunger"><div id="hunger-fill" class="fill"></div></div>
+      <span id="hunger-text" class="bar-value">100</span>
+    </div>
+  </div>
+  <div class="panel day-panel">
+    <div id="day-label" class="day">Day 1</div>
+    <canvas id="day-dial" width="120" height="42" aria-label="Day and night dial"></canvas>
+    <div id="phase-label" class="phase">Morning</div>
+  </div>
+  <div class="panel fire-panel">
+    <div id="fire-fuel" class="fire-fuel">No campfire yet</div>
+    <div id="objective" class="objective">Gather wood and stone — build a campfire before nightfall.</div>
+  </div>
+</header>
+
+<div id="toasts" aria-live="polite"></div>
+
+<footer id="hud-bottom">
+  <div class="panel inventory" aria-label="Inventory">
+    <div class="slot"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="9" width="18" height="7" rx="3.5"/><circle cx="20" cy="12.5" r="2.4"/></svg><span id="inv-wood">0</span><em>Wood</em></div>
+    <div class="slot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16 L8 7 L15 5 L20 12 L17 18 L7 19 Z"/></svg><span id="inv-stone">0</span><em>Stone</em></div>
+    <div class="slot"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="13" r="5"/><circle cx="16" cy="11" r="5"/><path d="M12 8 Q14 4 18 4"/></svg><span id="inv-berry">0</span><em>Berries</em></div>
+    <div class="slot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20 Q9 10 12 4 Q15 10 19 20" fill="none"/></svg><span id="inv-fiber">0</span><em>Fibre</em></div>
+  </div>
+  <div class="panel crafting" aria-label="Crafting">
+    <button id="craft-campfire" class="craft" type="button"><b>1 · Campfire</b><span>5 Wood + 3 Stone</span></button>
+    <button id="craft-wall" class="craft" type="button"><b>2 · Palisade</b><span>4 Wood</span></button>
+    <button id="craft-torch" class="craft" type="button"><b>3 · Torch post</b><span>2 Wood + 1 Fibre</span></button>
+    <button id="craft-stew" class="craft" type="button"><b>4 · Berry stew</b><span>3 Berries · +45 hunger</span></button>
+    <button id="eat-btn" class="craft eat" type="button"><b>Q · Eat berry</b><span>+12 hunger</span></button>
+  </div>
+</footer>
+
+<div id="title-screen" class="overlay">
+  <div class="overlay-card">
+    <h1>Ember Hollow</h1>
+    <p class="tagline">One wanderer. One hollow. Survive the nights.</p>
+    <p class="howto">Gather wood, stone and berries by day. Raise a campfire before dusk — its light is the only thing the grey fangs fear. Eat when hunger bites, heal beside the fire, and see how many dawns you can greet.</p>
+    <p class="controls">WASD or arrows to move · Click to swing the axe or gather · Hold E to work a tree or rock · Q eat a berry · 1–4 craft · P pause</p>
+    <button id="start-btn" class="big-btn" type="button">Begin surviving</button>
+    <p class="foot">An original game. No downloads, no network — just you and the hollow.</p>
+  </div>
+</div>
+
+<div id="game-over" class="overlay hidden">
+  <div class="overlay-card">
+    <h1>The hollow keeps you</h1>
+    <p class="tagline">You survived <span id="over-days">1</span> day<span id="over-plural">s</span>.</p>
+    <p id="over-stats" class="howto"></p>
+    <button id="again-btn" class="big-btn" type="button">Try another dawn</button>
+  </div>
+</div>
+
+<div id="pause-screen" class="overlay hidden">
+  <div class="overlay-card">
+    <h1>Paused</h1>
+    <p class="tagline">The hollow waits.</p>
+    <button id="resume-btn" class="big-btn" type="button">Resume</button>
+  </div>
+</div>
+
+<script src="js/state.js"></script>
+<script src="js/world.js"></script>
+<script src="js/player.js"></script>
+<script src="js/creatures.js"></script>
+<script src="js/crafting.js"></script>
+<script src="js/render.js"></script>
+<script src="js/hud.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
