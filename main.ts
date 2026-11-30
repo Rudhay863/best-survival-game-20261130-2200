@@ -3,7 +3,7 @@
 // dossier buildDossier computes from them, so the hand-in is exactly what
 // the gate re-derives. Standard library only; runs on Node 22 as-is.
 import { buildDossier } from './vendor/makefun-game.ts';
-import { cpSync, existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, cpSync, existsSync, lstatSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -20,8 +20,24 @@ if (!existsSync(shotsDir)) throw new Error('screenshots/: no such directory in t
 // root while the program runs as an unprivileged user (EACCES, exit 1).
 // /output starts empty; clear only the entries inside it.
 mkdirSync(outDir, { recursive: true });
+
+// Entries copied from a read-only repo inherit read-only modes, so a
+// re-run could not remove them without making them writable first.
+function makeWritableRecursive(p: string) {
+  const st = lstatSync(p);
+  if (st.isSymbolicLink()) return;
+  if (st.isDirectory()) {
+    for (const e of readdirSync(p)) makeWritableRecursive(join(p, e));
+    chmodSync(p, 0o755);
+  } else {
+    chmodSync(p, 0o644);
+  }
+}
+
 for (const entry of readdirSync(outDir)) {
-  rmSync(join(outDir, entry), { recursive: true, force: true });
+  const p = join(outDir, entry);
+  makeWritableRecursive(p);
+  rmSync(p, { recursive: true, force: true });
 }
 
 cpSync(gameDir, join(outDir, 'game'), { recursive: true });
